@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from groq import AsyncGroq
 from hindsight_client import Hindsight
 
-from .config import Settings
+from .config import Settings, on_render
 
 
 class ProviderError(Exception):
@@ -119,7 +119,7 @@ class Providers:
     @asynccontextmanager
     async def _session(self, name: str, operation: str):
         cfg = self.settings
-        if not cfg.cloud:
+        if not cfg.cloud or on_render():
             raise ProviderError("Cloud access disabled.")
         key = cfg.hindsight if name == "Hindsight" else cfg.groq
         if not key.strip():

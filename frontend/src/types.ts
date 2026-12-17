@@ -21,7 +21,7 @@ export type State = {
  incidents:Summary[]; scenarios:Scenario[]; series:(Metrics & {time:number})[];
  services:{metrics:Metrics;name:string;key:string;dependencies:string[];incident:string|null}[];
  recurring:{service:string;cause:string;count:number}[];
- settings:{org:string;environment:string;bank:string;cloud:boolean;groq:boolean;hindsight:boolean;model:string}
+ settings:{org:string;environment:string;bank:string;cloud:boolean;groq:boolean;hindsight:boolean;model:string;shared_demo:boolean}
 }
 export type PageProps = {
  state:State; current:Incident|null; busy:boolean; memory:boolean; setMemory:(b:boolean)=>void;

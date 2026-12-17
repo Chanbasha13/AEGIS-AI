@@ -1,10 +1,10 @@
-"""Local API for the AEGIS simulation console."""
+"""Same-origin API and frontend for the AEGIS simulation console."""
+import base64
 import os
 import secrets
 import time
 from pathlib import Path
 from typing import Literal
-from urllib.parse import urlparse
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
@@ -58,27 +58,58 @@ class Reset(Body):
 
 
 def create_app(settings: Settings, database: Path) -> FastAPI:
-    app = FastAPI(title="AEGIS AI", version="1.0.0", description="Single-operator simulation API")
+    # Swagger and ReDoc load third-party scripts. Keep those viewers local.
+    app = FastAPI(title="AEGIS AI", version="1.0.0", description="Single-operator simulation API",
+                  docs_url=None if settings.render_host else "/docs",
+                  redoc_url=None if settings.render_host else "/redoc")
     store = Store(database, settings.bank)
     providers = Providers(settings)
     planner = Planner(settings, providers)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+    expected = base64.b64encode(("aegis:" + settings.demo_password).encode())
+
+    def authorized(request: Request) -> bool:
+        # Only this exact, data-free probe may bypass the password.
+        if request.method in {"GET", "HEAD"} and request.scope["path"] == "/api/health":
+            return True
+        headers = request.headers.getlist("authorization")
+        if len(headers) != 1:
+            return False
+        scheme, _, token = headers[0].partition(" ")
+        return scheme.lower() == "basic" and secrets.compare_digest(token.encode(), expected)
 
     @app.middleware("http")
-    async def local_boundary(request: Request, call_next):
-        if request.method not in {"GET", "HEAD"}:
-            origin = request.headers.get("origin")
-            if origin and urlparse(origin).netloc != request.headers.get("host"):
-                return JSONResponse({"detail": "Cross-origin writes disabled."}, 403)
-            if request.headers.get("content-type", "").split(";")[0] != "application/json":
-                return JSONResponse({"detail": "Send JSON only."}, 415)
-        response = await call_next(request)
+    async def access_boundary(request: Request, call_next):
+        if settings.demo_password and not authorized(request):
+            response = JSONResponse({"detail": "Demo authentication required."}, 401, headers={
+                "WWW-Authenticate": 'Basic realm="AEGIS AI", charset="UTF-8"',
+            })
+        elif request.method not in {"GET", "HEAD"}:
+            # Render terminates HTTPS upstream. Never take the trusted host from forwarded headers.
+            origins = request.headers.getlist("origin")
+            host = request.headers.get("host")
+            allowed = ({f"https://{settings.render_host}"} if settings.render_host
+                       else {f"http://{host}", f"https://{host}"})
+            if origins and (len(origins) != 1 or origins[0] not in allowed):
+                response = JSONResponse({"detail": "Cross-origin writes disabled."}, 403)
+            elif request.headers.get("content-type", "").split(";")[0] != "application/json":
+                response = JSONResponse({"detail": "Send JSON only."}, 415)
+            else:
+                response = await call_next(request)
+        else:
+            response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
-        if request.url.path.startswith("/api"):
+        if settings.demo_password:
+            response.headers["Cache-Control"] = "private, no-store"
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        elif request.url.path.startswith("/api"):
             response.headers["Cache-Control"] = "no-store"
         return response
+
+    # Registered last so invalid hosts are rejected before any authentication challenge.
+    hosts = [settings.render_host] if settings.render_host else ["127.0.0.1", "localhost", "testserver"]
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts, www_redirect=False)
 
     @app.exception_handler(Conflict)
     async def stale(request, error):
@@ -133,6 +164,7 @@ def create_app(settings: Settings, database: Path) -> FastAPI:
         return store.save(record)
 
     @app.get("/api/health")
+    @app.head("/api/health", include_in_schema=False)
     def health():
         return {"status": "ready", "simulation": True}
 
@@ -171,6 +203,7 @@ def create_app(settings: Settings, database: Path) -> FastAPI:
             "scenarios": [{"key": key, **{k: v[k] for k in ("title", "description", "service", "dependencies")}}
                           for key, v in SCENARIOS.items()],
             "settings": {"org": settings.org, "environment": settings.environment, "bank": settings.bank,
+                         "shared_demo": bool(settings.render_host),
                          "cloud": settings.cloud, "model": settings.model, "groq": bool(settings.groq.strip()),
                          "hindsight": bool(settings.hindsight.strip())},
         }
@@ -279,4 +312,15 @@ def create_app(settings: Settings, database: Path) -> FastAPI:
     return app
 
 
-app = create_app(Settings.server(), Path(os.getenv("AEGIS_DB", ROOT / ".runtime" / "aegis.db")))
+def server_app() -> FastAPI:
+    settings = Settings.server()
+    if settings.render_host:
+        if not (ROOT / "frontend" / "dist" / "index.html").is_file():
+            raise RuntimeError("Build the frontend before starting the Render demo.")
+        database = ROOT / ".runtime" / "render-demo.db"
+    else:
+        database = Path(os.getenv("AEGIS_DB", ROOT / ".runtime" / "aegis.db"))
+    return create_app(settings, database)
+
+
+app = server_app()

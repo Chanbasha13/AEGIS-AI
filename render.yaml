@@ -1,0 +1,26 @@
+# One offline demo, no paid disks, workers or databases.
+services:
+  - type: web
+    name: aegis-ai
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/health
+    buildCommand: >-
+      unset AEGIS_DEMO_PASSWORD HINDSIGHT_API_KEY GROQ_API_KEY &&
+      python -m pip install -r backend/requirements.txt &&
+      npm --prefix frontend ci --include=dev --no-audit --no-fund &&
+      npm --prefix frontend run build
+    startCommand: >-
+      unset HINDSIGHT_API_KEY GROQ_API_KEY &&
+      RENDER=true AEGIS_CLOUD=false python -m uvicorn aegis.main:app
+      --app-dir backend --host 0.0.0.0 --port "${PORT:-10000}" --workers 1 --no-access-log
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.14"
+      - key: NODE_VERSION
+        value: "24.20.0"
+      - key: AEGIS_CLOUD
+        value: "false"
+      - key: AEGIS_DEMO_PASSWORD
+        generateValue: true

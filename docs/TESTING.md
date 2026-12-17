@@ -1,5 +1,13 @@
 # Validation guide
 
+## Render deployment checks
+
+The [Render Blueprint](../render.yaml) passed the official schema check. Its build commands completed in a fresh macOS directory with Python 3.12.14 and Node 24.20.0. A separate check resolved CPython 3.12 Linux x86-64 wheels and installed the Linux npm dependency tree without running its binaries. No Render service was provisioned.
+
+The deployment revision passed 96 backend tests and 18 Chrome workflows. One live Hindsight test was skipped. [Render policy tests](../backend/tests/test_render.py) cover trusted hosts, anonymous health, authentication, write origins, ignored provider configuration, SQLite isolation and blocked SDK construction. A Chrome rehearsal used a local reverse proxy, temporary password and a nondefault port with the listener restricted to loopback. All eight screens, the 3D viewport, approval, report download, SQLite recurrence and the comparison ran without external browser traffic or provider calls.
+
+## Local test commands
+
 Run from the repository root. The process serving the demo may stay running on port 8000. The smoke test uses 8013 and 5193. The Playwright server uses 8041, one worker, installed Google Chrome and its own database.
 
 ```sh

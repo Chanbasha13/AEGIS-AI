@@ -1,6 +1,6 @@
 # AEGIS AI · System design
 
-A local, single-operator simulation for synthetic incidents. The API binds to loopback. Each server deployment selects one organization and environment. Each pair has a separate Hindsight bank and a separate SQLite namespace. This isolates demo histories, without providing a multi-user authorization system.
+The local simulator binds to loopback. Each organization and environment has a separate Hindsight bank and SQLite namespace. The optional [Render deployment](RENDER.md) uses one password-protected, shared SQLite scope. It disables both cloud branches in the diagram below.
 
 ```mermaid
 flowchart LR

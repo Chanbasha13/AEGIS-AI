@@ -93,7 +93,7 @@ function Recovery({ current: incident, state, post, busy, navigate }: RoomProps)
       if (!busy) void post(path(incident) + '/verify', { confirmed: true, feedback })
     }}>
       <p className="muted">Review the before and after readings above. Verify only if the service has recovered.</p>
-      <label htmlFor="room-feedback">Engineer feedback <span className="muted">· optional, stored locally</span></label>
+      <label htmlFor="room-feedback">Engineer feedback <span className="muted">· {state.settings.shared_demo?'shared demo, synthetic notes only':'optional, stored locally'}</span></label>
       <textarea id="room-feedback" rows={2} maxLength={600} value={feedback}
         placeholder="What should the next engineer check?" onChange={e => setFeedback(e.target.value)} />
       <div className="room-flex">

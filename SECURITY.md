@@ -2,7 +2,9 @@
 
 ## Supported scope
 
-Version 1.0.x is a local, single-operator simulator. Use synthetic logs, feedback and identifiers only. Do not bind the API to a public interface, expose a development server through a tunnel or connect recovery actions to real systems. Organization and environment names partition history. They provide no access control.
+The default installation is a local, single-operator simulator. Use synthetic logs, feedback and identifiers only. Keep development and live provider sessions on loopback. Never connect recovery actions to real systems. Organization and environment names partition history. They provide no access control.
+
+The [Render demo](docs/RENDER.md) requires HTTP Basic authentication over HTTPS and forces offline operation. Only the health probe is anonymous. All password holders share access to the same temporary data and can reset it. Rotate the generated password after review and keep provider keys off Render. This shared demo is unsuitable for private data or production use.
 
 ## Reporting a problem
 

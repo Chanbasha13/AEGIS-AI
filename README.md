@@ -116,9 +116,13 @@ See [method, raw results and cloud run requirements](docs/BENCHMARK.md). Browser
 | `backend/tests`, `frontend/tests` | Pytest, SDK contracts and Playwright workflows |
 | `scripts`, `docs` | Local launch, validation, benchmark and judging materials |
 
+## Password-protected Render demo
+
+The optional [Render Free setup](docs/RENDER.md) uses a single web service with a generated server password. Hosted analysis always uses signal rules and SQLite. Only the health probe is public. Reviewers share temporary history that can disappear on sleep, restart or redeployment. Check the free-only conditions before creating a service.
+
 ## Safety and limitations
 
-This is a single-operator, loopback-only simulator. Keep all data synthetic. Organization and environment names select history partitions. They do not authenticate users. Do not expose the server publicly, connect it to operational systems, or enter private incident data. SQLite records live under `.runtime`. Clearing local history cannot remove cloud documents. Keep the local database to preserve provenance for recalled facts.
+The local simulator binds to loopback. Keep all data synthetic. Organization and environment names select history partitions. They do not authenticate users. Keep live provider access local. Never connect recovery to operational systems or enter private incident data. SQLite records live under `.runtime`. Clearing local history cannot remove cloud documents. Keep the local database to preserve provenance for recalled facts.
 
 [Development log and remaining work](DEVELOPMENT_PROGRESS.md) · [Dashboard](docs/screenshots/dashboard.png) · [Memory graph](docs/screenshots/memory.png) · [Simulator](docs/screenshots/simulator.png) · [Learning lab](docs/screenshots/lab.png) · [Reports](docs/screenshots/reports.png) · [Settings](docs/screenshots/settings.png) · [Incident room](docs/screenshots/incident.png) · [Mobile](docs/screenshots/mobile.png) · [Product overview](docs/screenshots/overview.png)
 

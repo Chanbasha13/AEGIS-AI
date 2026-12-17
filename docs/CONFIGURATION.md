@@ -14,10 +14,13 @@ The optional `./scripts/rehearse.sh` launcher forces offline mode, clears both k
 
 ## Server settings
 
+The [Render demo](RENDER.md) enforces its own offline policy. The settings below describe local operation. Leave Render platform variables unset locally.
+
 Copy `.env.example` only on a fresh install. Keep `.env` owner-only and outside Git. The server reads it on startup. Restart after editing it. Keep secrets out of the browser, frontend code, command arguments, screenshots, chat, logs and Band tasks.
 
 | Variable | Local setting and effect |
 | --- | --- |
+| `AEGIS_DEMO_PASSWORD` | Blank by default locally. Setting it requires browser authentication with username `aegis`. The Blueprint generates a required secret on Render. |
 | `AEGIS_ORG` | Defaults to `demo`. Use a non-sensitive organization label. |
 | `AEGIS_ENV` | Defaults to `simulation`. Each organization and environment pair has a separate history and bank identifier. |
 | `AEGIS_DB` | Optional SQLite path. Defaults to `.runtime/aegis.db`. Reuse the same database and scope to demonstrate persistence. |

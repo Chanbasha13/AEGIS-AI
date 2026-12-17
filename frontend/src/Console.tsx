@@ -126,7 +126,9 @@ export function Settings({state,busy,post,memory,setMemory}:PageProps) {
         <span>{checks[p]|| (cfg[p]?'Key present · untested':'No key configured')}</span></div>)}
       <p className="mono">{cfg.model}</p>
       <button disabled={busy} className="btn" onClick={async()=>{const result=await post<Record<string,string>>('check');if(result)setChecks(result)}}>Check connections</button>
-      <p>To connect, add keys from <a href="https://ui.hindsight.ai/" target="_blank" rel="noreferrer">Hindsight</a> and <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Groq</a> to .env. Only enable cloud access on the server after verifying free-only access for both services.</p>
+      {cfg.shared_demo
+        ? <p>This shared demo uses synthetic incidents and SQLite only. History can disappear when the service sleeps or restarts.</p>
+        : <p>To connect, add keys from <a href="https://ui.hindsight.ai/" target="_blank" rel="noreferrer">Hindsight</a> and <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Groq</a> to .env. Only enable cloud access on the server after verifying free-only access for both services.</p>}
     </section>
     <section className="panel pad"><h2><BrainCircuit size={19}/>Memory & simulation</h2>
       <p>{cfg.org} / {cfg.environment}</p><p className="mono">{cfg.bank}</p>
@@ -148,7 +150,7 @@ export function Settings({state,busy,post,memory,setMemory}:PageProps) {
     </section>
     <ProviderActivity state={state}/>
     <section className="panel pad reset"><h2><TriangleAlert size={19}/>Reset local simulation</h2>
-      <p>Remove all {state.incidents.length} local incidents and comparisons in this environment. Cloud memories remain, but lose their local evidence links. This cannot be undone.</p>
+      <p>Remove all {state.incidents.length} local incidents and comparisons in this environment. {cfg.shared_demo?'This clears history for everyone using the demo.':'Cloud memories remain, but lose their local evidence links.'} This cannot be undone.</p>
       <label>Type RESET to confirm<input aria-label="Reset confirmation" value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>
       <button className="btn" disabled={busy||confirm!=='RESET'||!state.incidents.length} onClick={async()=>{
         const r=await post<{cleared:number}>('reset',{confirm});if(r){setMessage('Cleared '+r.cleared+' local records.');setConfirm('')}

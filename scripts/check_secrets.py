@@ -9,7 +9,7 @@ RULES = [
     rb"\b(?:gsk_|sk-|github_pat_|gh[oprsu]_|hs_|hsk_|xox[baprs]-|npm_)[a-zA-Z0-9_-]{20,}",
     rb"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b",
     rb"-----BEGIN [A-Z ]*PRIVATE KEY-----",
-    rb"(?im)^[ \t]*(?:export\s+)?(?:HINDSIGHT_API_KEY|GROQ_API_KEY|GH_TOKEN|GITHUB_TOKEN|"
+    rb"(?im)^[ \t]*(?:export\s+)?(?:HINDSIGHT_API_KEY|GROQ_API_KEY|AEGIS_DEMO_PASSWORD|GH_TOKEN|GITHUB_TOKEN|"
     rb"OPENAI_API_KEY|BAND_API_KEY|AWS_SECRET_ACCESS_KEY)[ \t]*=[ \t]*['\"]?[^\s#'\"$]+",
     rb"(?i)https?://[^\s/:@]+:[^\s/@]+@[a-z0-9.-]+",
     rb"(?i)authorization:\s*bearer\s+[a-z0-9._~-]{20,}",
