@@ -1,0 +1,167 @@
+import {expect,test} from '@playwright/test'
+
+test('3D camera, equipment selection, path isolation and non-mutating hypotheses',async({page,request})=>{
+  await request.post('/api/reset',{data:{confirm:'RESET'}})
+  await page.goto('/#dashboard')
+  const floor=page.locator('.floor'),canvas=floor.locator('canvas')
+  await expect(floor).toHaveAttribute('data-view','3d')
+  await expect(canvas).toHaveAttribute('data-frames',/\d+/)
+  const bounds=(await canvas.boundingBox())!
+  const equipment=page.getByLabel('Inspect equipment')
+  await equipment.selectOption('appointment-api')
+  await expect(canvas).toHaveAttribute('data-camera','inspect')
+  await page.getByRole('button',{name:'Aisle',exact:true}).click()
+  await expect(canvas).toHaveAttribute('data-camera','aisle')
+  // At eye level C5 sits to the right of the aisle. The perspective FOV is vertical.
+  await page.evaluate(()=>new Promise(requestAnimationFrame))
+  await canvas.click({position:{x:bounds.width/2+bounds.height*.30,y:bounds.height*.54}})
+  await expect(equipment).toHaveValue('checkout-api')
+  await expect(canvas).toHaveAttribute('data-camera','inspect')
+  const initial=await canvas.screenshot()
+  for(const op of ['Rotate left','Zoom in']){
+    await page.getByRole('button',{name:op}).click()
+  }
+  await expect.poll(async()=>initial.equals(await canvas.screenshot())).toBe(false)
+  await page.getByRole('button',{name:'Frame selected rack'}).click()
+  await page.getByRole('button',{name:'Reset camera'}).click()
+  await page.getByRole('button',{name:'Isolate selected and affected paths'}).click()
+  await expect(page.getByRole('button',{name:'Show all paths'})).toHaveAttribute('aria-pressed','true')
+  await page.getByLabel('Explore outcome').selectOption('database')
+  await expect(page.locator('.legend')).toContainText('5 potentially affected')
+  await page.getByLabel('Explore outcome').selectOption('failed')
+  await expect(page.locator('.twin-foot')).toContainText('ineffective intervention')
+  await page.getByLabel('Explore outcome').selectOption('recovered')
+  await expect(page.locator('.legend')).toContainText('0 degraded')
+  expect((await (await request.get('/api/state')).json()).incidents).toEqual([])
+  await page.getByRole('button',{name:'Use 2D map'}).click()
+  await page.getByRole('button',{name:'Inspect payment-service'}).click()
+  await expect(equipment).toHaveValue('payment-service')
+  await page.getByRole('button',{name:'Use 3D scene'}).click()
+  await expect(canvas).toHaveAttribute('data-frames',/\d+/)
+  const measurement=await page.evaluate(async()=>{
+    const canvas=document.querySelector('canvas')!
+    const frames=Number(canvas.dataset.frames)
+    const times:number[]=[]
+    for(let n=0;n<36;n++){
+      const start=performance.now()
+      canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}))
+      await new Promise(requestAnimationFrame)
+      times.push(performance.now()-start)
+    }
+    const heap=(performance as Performance & {memory?:{usedJSHeapSize:number}}).memory
+    return {frames:Number(canvas.dataset.frames)-frames,draws:Number(canvas.dataset.draws),
+      medianMs:times.sort((a,b)=>a-b)[18],p95Ms:times[34],jsHeapBytes:heap?.usedJSHeapSize}
+  })
+  console.log('Chrome orbit sample',JSON.stringify(measurement))
+  expect(measurement.frames).toBeGreaterThanOrEqual(35)
+  expect(measurement.draws).toBeLessThanOrEqual(6)
+})
+
+test('WebGL unavailable, map selection, direct fault, preferences and recovery replay',async({page,request})=>{
+  await request.post('/api/reset',{data:{confirm:'RESET'}})
+  await page.addInitScript(()=>{
+    const get=HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{value:function(type:string,...rest:unknown[]){
+      return type==='webgl2'?null:Reflect.apply(get,this,[type,...rest])
+    }})
+  })
+  await page.goto('/#simulator')
+  await expect(page.getByText('WebGL unavailable')).toBeVisible()
+  await page.getByRole('button',{name:'Inspect appointment-api'}).click()
+  await expect(page.locator('.prepare h2')).toContainText('Hospital appointment outage')
+  await page.getByRole('button',{name:'Inspect checkout-api'}).click()
+  await page.getByRole('button',{name:'Trigger incident'}).click()
+  await page.getByRole('button',{name:'Approve',exact:true}).click()
+  await page.getByRole('button',{name:'Approve',exact:true}).click()
+  await page.getByRole('button',{name:'Verify recovery'}).click()
+  await expect(page.locator('.bay')).toContainText('Restored')
+  const range=page.getByLabel('Incident progression')
+  await range.fill('0')
+  await expect(page.locator('.bay')).toContainText('Degraded')
+  await page.getByRole('button',{name:'Play replay'}).click()
+  await page.getByRole('button',{name:'Pause replay'}).click()
+  await expect(page.getByRole('button',{name:'Play replay'})).toBeVisible()
+  await page.getByRole('button',{name:'Latest',exact:true}).click()
+  await expect(page.locator('.bay')).toContainText('Restored')
+  await page.goto('/#dashboard')
+  await page.getByLabel('Infrastructure history').selectOption({index:1})
+  await expect(page.locator('.time-track')).toContainText('verified')
+  await page.goto('/#settings')
+  await page.getByLabel('Rendering quality').selectOption('map')
+  await page.getByLabel('Reduce motion').check()
+  await page.goto('/#dashboard')
+  await expect(page.locator('html')).toHaveAttribute('data-motion','reduce')
+  await expect(page.locator('.floor')).toHaveAttribute('data-view','map')
+  await expect(page.locator('canvas')).toHaveCount(0)
+})
+
+test('memory nodes expose recorded failures, outcomes and local citations only',async({page,request})=>{
+  await request.post('/api/reset',{data:{confirm:'RESET'}})
+  const trigger=async()=>(await request.post('/api/incidents',{data:{scenario:'database'}})).json()
+  let item=await trigger()
+  const path='/api/incidents/'+item.id
+  for(const action of ['expand_pool','drain_batch']){
+    item=await (await request.post(path+'/decide',{data:{action,approved:true,version:item.version}})).json()
+  }
+  await request.post(path+'/verify',{data:{confirmed:true}})
+  await trigger()
+  await page.goto('/#memory/'+item.id)
+  for(const [kind,value] of [['action-expand_pool','Raise connection limit'],['action-drain_batch','Pause batch jobs'],['recall','SQLite']]){
+    await page.locator('.mem-node[data-kind="'+kind+'"]').click()
+    await expect(page.locator('.mem-focus')).toContainText(value)
+  }
+  await expect(page.locator('.mem-focus .mem-proof')).toContainText('SQLite record')
+  await expect(page.locator('.mem-focus .mem-proof')).not.toContainText('Fact ID')
+  await page.goto('/#reports')
+  await page.getByLabel('Comparison source').selectOption('live')
+  await expect(page.getByText(/No comparable replays/)).toBeVisible()
+})
+
+
+test('entry hall, keyboard movement, directory and camera reset',async({page})=>{
+  await page.goto('/')
+  const screen=page.locator('canvas')
+  const button=(name:string)=>page.getByRole('button',{name,exact:true})
+  await expect(screen).toHaveAttribute('data-camera','aisle')
+  await expect(screen).toHaveAttribute('data-frames',/\d+/)
+  await button('Walk').click()
+  await expect(screen).toHaveAttribute('data-camera','walk')
+  await expect(screen).toBeFocused()
+  const start=await screen.screenshot()
+  await screen.press('w')
+  await expect.poll(async()=>start.equals(await screen.screenshot())).toBe(false)
+  await button('Step forward').click()
+  await button('Step back').click()
+  await button('Rotate right').click()
+  await button('Zoom out').click()
+  await button('Reset camera').click()
+  await expect(screen).toHaveAttribute('data-camera','aisle')
+  await page.locator('.register button').filter({hasText:'payment-service'}).click()
+  await expect(screen).toHaveAttribute('data-camera','inspect')
+  await expect(page.getByLabel('Inspect equipment')).toHaveValue('payment-service')
+  await button('Orbit').click()
+  await expect(screen).toHaveAttribute('data-camera','orbit')
+  await button('Inspect').click()
+  await button('Try a simulation').click()
+  await expect(page.getByLabel('Fault to trigger')).toHaveValue('payment')
+  await page.goto('/#cases')
+  await page.getByRole('button',{name:/Hospital appointment outage/}).click()
+  await expect(page.getByLabel('Fault to trigger')).toHaveValue('hospital')
+})
+
+test('reduced motion and context loss preserve the selected cabinet',async({page})=>{
+  await page.goto('/')
+  const canvas=page.locator('canvas')
+  await expect(canvas).toHaveAttribute('data-frames',/\d+/)
+  await page.getByLabel('Inspect equipment').selectOption('audit-store')
+  await expect(canvas).toHaveAttribute('data-camera','inspect')
+  await page.waitForTimeout(300)
+  const count=await canvas.getAttribute('data-frames')
+  await page.waitForTimeout(350)
+  expect(await canvas.getAttribute('data-frames')).toBe(count)
+  await canvas.evaluate(c=>c.dispatchEvent(new Event('webglcontextlost')))
+  await expect(page.getByText('WebGL unavailable')).toBeVisible()
+  await expect(page.getByRole('button',{name:'Inspect audit-store'})).toHaveAttribute('aria-pressed','true')
+  await page.getByRole('button',{name:'Launch dashboard'}).click()
+  await expect(page.locator('.bar .mode-badge')).toHaveText('Offline fallback mode')
+})

@@ -1,0 +1,141 @@
+.ix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.ix h2, .ix h3 { margin: 0; line-height: 1.35; font-weight: 600; letter-spacing: -.025em }
+.ix h2 { font-size: 17px }
+.ix h3 { font-size: 19px; max-width: 40ch }
+.ix p { margin: 0 }
+.ix .eyebrow { display: block; margin-bottom: 5px }
+.ix-box {
+  padding: clamp(16px, 2cqi, 24px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.ix-heading, .ix-between, .ix-end, .ix-search, .ix-risk {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ix-heading svg, .ix-good, .ix-empty svg { color: var(--accent) }
+.ix-end { justify-content: flex-end; gap: 8px }
+.ix-between { flex-direction: row; justify-content: space-between }
+.ix-caption { color: var(--muted); font-size: 12px; font-weight: 450 }
+.ix-between .ix-caption { margin-top: 5px }
+.ix-warn, .ix-heading > .ix-warn { color: var(--amber) }
+.ix-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px }
+.ix-plan .ix-heading { border-bottom: 1px solid var(--line); padding-bottom: 17px }
+.ix-plan:not(.ix-on) .ix-heading svg { color: var(--muted) }
+.ix-plan .ix-copy { max-width: 56ch }
+.ix-tag {
+  margin-left: auto;
+  font-size: 11px;
+  letter-spacing: .04em;
+  padding: 3px 9px;
+  border-radius: 12px;
+  color: var(--muted);
+  background-color: color-mix(in srgb, currentColor 9%, transparent);
+}
+.ix .ix-on { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)) }
+.ix-on .ix-tag { color: var(--accent) }
+.ix .ix-reason {
+  border-left: 2px solid var(--muted);
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--muted) 7%, transparent);
+  font-size: 13px;
+}
+.ix-on .ix-reason { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, transparent) }
+.ix .ix-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  align-self: flex-start;
+  color: var(--accent);
+  font-size: 13px;
+  padding-block: 5px;
+  cursor: pointer;
+}
+.ix-link svg { flex: none }
+.ix-link:hover { text-decoration: underline; text-underline-offset: 4px }
+.ix-plan details { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px }
+.ix-plan summary { cursor: pointer; color: var(--muted) }
+.ix-plan summary:hover { color: var(--text) }
+.ix-plan ol { padding-left: 20px; list-style: decimal }
+.ix-plan li { margin-top: 12px }
+.ix-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; table-layout: fixed }
+.ix-table th, .ix-table td { text-align: center; padding: 10px 4px; border-bottom: 1px solid var(--line) }
+.ix-table th:first-child { width: 46%; text-align: start; padding-left: 0 }
+.ix-table tr th { font-weight: 500; color: var(--muted) }
+.ix-table thead th:last-child { color: var(--accent) }
+.ix-table td:last-child { background: color-mix(in srgb, var(--accent) 5%, transparent) }
+.ix-empty { align-items: center; text-align: center; padding-block: 56px }
+.ix-empty p { max-width: 50ch }
+.ix-chart { height: 178px; min-width: 0; margin-top: auto; font-size: 12px }
+.ix-meter { display: grid; gap: 5px; font-size: 13px; --bar: var(--accent) }
+.ix-meter.ix-baseline { --bar: var(--blue) }
+.ix-history > div { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 }
+.ix-history button {
+  padding: 5px 0;
+  width: 34px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ix-history button:hover { box-shadow: inset 0 0 0 1px currentColor }
+.ix-meter progress { appearance: none; display: block; width: 100%; height: 6px; overflow: hidden; border: 0; border-radius: 4px; background: var(--line) }
+.ix-meter progress::-webkit-progress-bar { background: var(--line) }
+.ix-meter progress::-webkit-progress-value { background: var(--bar) }
+.ix-meter progress::-moz-progress-bar { background: var(--bar) }
+.ix-risk { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 2fr) auto; border-top: 1px solid var(--line); padding-top: 15px }
+.ix-risk .mono, .ix-risk .ix-warn { font-size: 12px }
+.ix-search {
+  flex-wrap: nowrap;
+  color: var(--muted);
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  max-width: 100%;
+  background: var(--bg);
+}
+.ix-search input { background: transparent; font-size: 13px; min-width: 0; color: var(--text) }
+.ix-search input::placeholder { color: var(--muted) }
+.ix-search:focus-within { border-color: var(--accent) }
+.ix-row {
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 105px 180px;
+  gap: 12px;
+}
+.ix-title, .ix-status { display: grid; gap: 4px; font-size: 13px }
+.ix-title { cursor: pointer; text-align: left; justify-items: start }
+.ix-title strong { font-size: 14px; font-weight: 600 }
+.ix-title:hover strong { color: var(--accent) }
+@container (max-width: 680px) {
+  .ix-pair { grid-template-columns: minmax(0, 1fr) }
+  .ix-row { grid-template-columns: minmax(0, 1fr) auto }
+  .ix-row .ix-end { grid-column: 1 / -1; justify-content: flex-start }
+  .ix-risk { grid-template-columns: 1fr; gap: 4px }
+  .ix-table { font-size: 12px }
+  .ix-table th:first-child { width: 40% }
+}
+@container (max-width: 380px) {
+  .ix-heading .ix-tag { margin: 0 }
+  .ix-row { grid-template-columns: minmax(0, 1fr) }
+  .ix-status { display: flex; gap: 8px; align-items: center }
+  .ix-between .btn.primary { width: 100%; justify-content: center }
+}

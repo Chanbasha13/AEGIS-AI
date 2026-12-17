@@ -1,0 +1,9 @@
+fastapi>=0.118,<1
+uvicorn>=0.35,<1
+pydantic>=2.11,<3
+sqlalchemy>=2.0,<2.1
+python-dotenv>=1.1,<2
+httpx>=0.28,<1
+hindsight-client>=1.0,<2
+groq>=0.32,<3
+pytest>=8,<10

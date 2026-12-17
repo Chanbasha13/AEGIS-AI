@@ -1,0 +1,821 @@
+{
+  "engine": "Signal rules",
+  "memory": "SQLite",
+  "history_seed": 0,
+  "history_actions": {
+    "cpu": [
+      {
+        "id": "limit_reindex",
+        "label": "Throttle background indexing",
+        "outcome": "success"
+      }
+    ],
+    "database": [
+      {
+        "id": "expand_pool",
+        "label": "Raise connection limit",
+        "outcome": "failed"
+      },
+      {
+        "id": "drain_batch",
+        "label": "Pause batch jobs and drain idle transactions",
+        "outcome": "success"
+      }
+    ],
+    "disk": [
+      {
+        "id": "grow_volume",
+        "label": "Extend the journal volume",
+        "outcome": "failed"
+      },
+      {
+        "id": "resume_archive",
+        "label": "Resume archival and rotate verified segments",
+        "outcome": "success"
+      }
+    ],
+    "gateway": [
+      {
+        "id": "refresh_routes",
+        "label": "Refresh upstream endpoints",
+        "outcome": "success"
+      }
+    ],
+    "memory": [
+      {
+        "id": "small_batches",
+        "label": "Reduce export batch size",
+        "outcome": "failed"
+      },
+      {
+        "id": "pause_exports",
+        "label": "Limit concurrent exports",
+        "outcome": "failed"
+      },
+      {
+        "id": "bound_cache",
+        "label": "Cap the render cache and recycle workers",
+        "outcome": "success"
+      }
+    ],
+    "payment": [
+      {
+        "id": "switch_processor",
+        "label": "Route new authorizations to a standby",
+        "outcome": "failed"
+      },
+      {
+        "id": "relieve_ledger",
+        "label": "Pause background ledger reconciliation",
+        "outcome": "failed"
+      },
+      {
+        "id": "limit_retries",
+        "label": "Throttle retries and reconcile pending IDs",
+        "outcome": "success"
+      }
+    ]
+  },
+  "test_seeds": [
+    101,
+    102,
+    103
+  ],
+  "repeated": {
+    "pairs": 18,
+    "excluded": 0,
+    "baseline": {
+      "top_cause_matches": 13,
+      "first_choice_previously_failed": 5,
+      "pairs_with_evidence": 0,
+      "total_simulated_attempts": 23,
+      "mean_effective_action_rank": 1.278
+    },
+    "enabled": {
+      "top_cause_matches": 18,
+      "first_choice_previously_failed": 0,
+      "pairs_with_evidence": 18,
+      "total_simulated_attempts": 18,
+      "mean_effective_action_rank": 1
+    },
+    "rank_changes": {
+      "improved": 5,
+      "unchanged": 13,
+      "worse": 0
+    }
+  },
+  "unseen": {
+    "pairs": 12,
+    "excluded": 0,
+    "baseline": {
+      "top_cause_matches": 10,
+      "first_choice_previously_failed": 0,
+      "pairs_with_evidence": 0,
+      "total_simulated_attempts": 14,
+      "mean_effective_action_rank": 1.167
+    },
+    "enabled": {
+      "top_cause_matches": 10,
+      "first_choice_previously_failed": 0,
+      "pairs_with_evidence": 0,
+      "total_simulated_attempts": 14,
+      "mean_effective_action_rank": 1.167
+    },
+    "rank_changes": {
+      "improved": 0,
+      "unchanged": 12,
+      "worse": 0
+    }
+  },
+  "all": {
+    "pairs": 30,
+    "excluded": 0,
+    "baseline": {
+      "top_cause_matches": 23,
+      "first_choice_previously_failed": 5,
+      "pairs_with_evidence": 0,
+      "total_simulated_attempts": 37,
+      "mean_effective_action_rank": 1.233
+    },
+    "enabled": {
+      "top_cause_matches": 28,
+      "first_choice_previously_failed": 0,
+      "pairs_with_evidence": 18,
+      "total_simulated_attempts": 32,
+      "mean_effective_action_rank": 1.067
+    },
+    "rank_changes": {
+      "improved": 5,
+      "unchanged": 25,
+      "worse": 0
+    }
+  },
+  "trials": [
+    {
+      "scenario": "database",
+      "seed": 101,
+      "baseline": {
+        "correct": false,
+        "rank": 2,
+        "repeated_failure": true,
+        "evidence": 0,
+        "attempts": 2,
+        "first_action": "expand_pool"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "drain_batch"
+      },
+      "cited_ids": [
+        "BENCH-DATABASE"
+      ]
+    },
+    {
+      "scenario": "cpu",
+      "seed": 101,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "limit_reindex"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "limit_reindex"
+      },
+      "cited_ids": [
+        "BENCH-CPU"
+      ]
+    },
+    {
+      "scenario": "memory",
+      "seed": 101,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "bound_cache"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "bound_cache"
+      },
+      "cited_ids": [
+        "BENCH-MEMORY"
+      ]
+    },
+    {
+      "scenario": "disk",
+      "seed": 101,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "resume_archive"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "resume_archive"
+      },
+      "cited_ids": [
+        "BENCH-DISK"
+      ]
+    },
+    {
+      "scenario": "gateway",
+      "seed": 101,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "refresh_routes"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "refresh_routes"
+      },
+      "cited_ids": [
+        "BENCH-GATEWAY"
+      ]
+    },
+    {
+      "scenario": "payment",
+      "seed": 101,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "limit_retries"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "limit_retries"
+      },
+      "cited_ids": [
+        "BENCH-PAYMENT"
+      ]
+    },
+    {
+      "scenario": "network",
+      "seed": 101,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "shift_zone"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "shift_zone"
+      },
+      "cited_ids": []
+    },
+    {
+      "scenario": "crash",
+      "seed": 101,
+      "baseline": {
+        "correct": false,
+        "rank": 2,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 2,
+        "first_action": "restart_worker"
+      },
+      "enabled": {
+        "correct": false,
+        "rank": 2,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 2,
+        "first_action": "restart_worker"
+      },
+      "cited_ids": []
+    },
+    {
+      "scenario": "deployment",
+      "seed": 101,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rollback_release"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rollback_release"
+      },
+      "cited_ids": []
+    },
+    {
+      "scenario": "hospital",
+      "seed": 101,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rebuild_slots"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rebuild_slots"
+      },
+      "cited_ids": []
+    },
+    {
+      "scenario": "database",
+      "seed": 102,
+      "baseline": {
+        "correct": false,
+        "rank": 2,
+        "repeated_failure": true,
+        "evidence": 0,
+        "attempts": 2,
+        "first_action": "expand_pool"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "drain_batch"
+      },
+      "cited_ids": [
+        "BENCH-DATABASE"
+      ]
+    },
+    {
+      "scenario": "cpu",
+      "seed": 102,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "limit_reindex"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "limit_reindex"
+      },
+      "cited_ids": [
+        "BENCH-CPU"
+      ]
+    },
+    {
+      "scenario": "memory",
+      "seed": 102,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "bound_cache"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "bound_cache"
+      },
+      "cited_ids": [
+        "BENCH-MEMORY"
+      ]
+    },
+    {
+      "scenario": "disk",
+      "seed": 102,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "resume_archive"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "resume_archive"
+      },
+      "cited_ids": [
+        "BENCH-DISK"
+      ]
+    },
+    {
+      "scenario": "gateway",
+      "seed": 102,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "refresh_routes"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "refresh_routes"
+      },
+      "cited_ids": [
+        "BENCH-GATEWAY"
+      ]
+    },
+    {
+      "scenario": "payment",
+      "seed": 102,
+      "baseline": {
+        "correct": false,
+        "rank": 2,
+        "repeated_failure": true,
+        "evidence": 0,
+        "attempts": 2,
+        "first_action": "switch_processor"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "limit_retries"
+      },
+      "cited_ids": [
+        "BENCH-PAYMENT"
+      ]
+    },
+    {
+      "scenario": "network",
+      "seed": 102,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "shift_zone"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "shift_zone"
+      },
+      "cited_ids": []
+    },
+    {
+      "scenario": "crash",
+      "seed": 102,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "isolate_message"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "isolate_message"
+      },
+      "cited_ids": []
+    },
+    {
+      "scenario": "deployment",
+      "seed": 102,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rollback_release"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rollback_release"
+      },
+      "cited_ids": []
+    },
+    {
+      "scenario": "hospital",
+      "seed": 102,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rebuild_slots"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rebuild_slots"
+      },
+      "cited_ids": []
+    },
+    {
+      "scenario": "database",
+      "seed": 103,
+      "baseline": {
+        "correct": false,
+        "rank": 2,
+        "repeated_failure": true,
+        "evidence": 0,
+        "attempts": 2,
+        "first_action": "expand_pool"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "drain_batch"
+      },
+      "cited_ids": [
+        "BENCH-DATABASE"
+      ]
+    },
+    {
+      "scenario": "cpu",
+      "seed": 103,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "limit_reindex"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "limit_reindex"
+      },
+      "cited_ids": [
+        "BENCH-CPU"
+      ]
+    },
+    {
+      "scenario": "memory",
+      "seed": 103,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "bound_cache"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "bound_cache"
+      },
+      "cited_ids": [
+        "BENCH-MEMORY"
+      ]
+    },
+    {
+      "scenario": "disk",
+      "seed": 103,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "resume_archive"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "resume_archive"
+      },
+      "cited_ids": [
+        "BENCH-DISK"
+      ]
+    },
+    {
+      "scenario": "gateway",
+      "seed": 103,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "refresh_routes"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "refresh_routes"
+      },
+      "cited_ids": [
+        "BENCH-GATEWAY"
+      ]
+    },
+    {
+      "scenario": "payment",
+      "seed": 103,
+      "baseline": {
+        "correct": false,
+        "rank": 2,
+        "repeated_failure": true,
+        "evidence": 0,
+        "attempts": 2,
+        "first_action": "switch_processor"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 1,
+        "attempts": 1,
+        "first_action": "limit_retries"
+      },
+      "cited_ids": [
+        "BENCH-PAYMENT"
+      ]
+    },
+    {
+      "scenario": "network",
+      "seed": 103,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "shift_zone"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "shift_zone"
+      },
+      "cited_ids": []
+    },
+    {
+      "scenario": "crash",
+      "seed": 103,
+      "baseline": {
+        "correct": false,
+        "rank": 2,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 2,
+        "first_action": "restart_worker"
+      },
+      "enabled": {
+        "correct": false,
+        "rank": 2,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 2,
+        "first_action": "restart_worker"
+      },
+      "cited_ids": []
+    },
+    {
+      "scenario": "deployment",
+      "seed": 103,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rollback_release"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rollback_release"
+      },
+      "cited_ids": []
+    },
+    {
+      "scenario": "hospital",
+      "seed": 103,
+      "baseline": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rebuild_slots"
+      },
+      "enabled": {
+        "correct": true,
+        "rank": 1,
+        "repeated_failure": false,
+        "evidence": 0,
+        "attempts": 1,
+        "first_action": "rebuild_slots"
+      },
+      "cited_ids": []
+    }
+  ]
+}

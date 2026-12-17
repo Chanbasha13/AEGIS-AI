@@ -1,0 +1,106 @@
+.tiles,.dash-grid,.settings-grid,.scenario-grid,.sim{display:grid;gap:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pad,.metric,.topology,.queue{padding:21px}
+.metric{overflow:hidden;position:relative;padding-bottom:45px}
+.metric>div:first-child,.panel-title,.panel-title h2,.settings-grid h2,.toggle,.prepare small,.activity,.stat-line,.queue-list button,.node-list button,.targets>div,.scenario-grid button>div{display:flex;align-items:center;gap:9px}
+.metric>div:first-child{font-weight:500;font-size:13px;color:var(--muted)}
+.metric strong{margin-top:7px;display:block;font-size:31px;line-height:1.2;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.metric strong small{color:var(--muted);font-size:14px;letter-spacing:0;font-weight:400}
+.spark{position:absolute;bottom:0;left:0;width:100%;height:40px}
+.segments{display:flex;gap:4px;position:absolute;left:21px;right:21px;bottom:20px}
+.segments i{flex:1;height:9px;border-radius:2px;background:var(--accent)}
+.dash-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);margin-top:18px}
+.panel-title,.stat-line,.scenario-grid button>div{justify-content:space-between}
+.panel-title{margin-bottom:18px;flex-wrap:wrap}
+.panel-title h2 svg,.settings-grid h2 svg,.node-icon,.targets svg,.prepare .eyebrow{color:var(--accent)}
+.diagram{border-radius:10px;border:1px solid var(--line);background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/16px 16px,var(--bg);display:grid;grid-template-columns:1fr .65fr 1fr;align-items:center;padding:16px clamp(12px,2.4vw,40px)}
+.diagram>svg{width:100%;height:140px;fill:none;stroke:var(--line);stroke-width:2;overflow:visible}
+.diagram>svg .signal{stroke:var(--accent);stroke-width:2.5}
+.service-node{display:grid;justify-items:center;gap:3px;min-width:0;font-size:13px;overflow-wrap:anywhere;text-align:center}
+.service-node small{color:var(--muted)}
+.node-icon{position:relative;background:var(--surface);border:1px solid var(--accent);padding:13px;border-radius:13px;box-shadow:0 0 22px var(--tint);margin-bottom:5px}
+.node-icon.down{color:var(--red);border-color:currentColor}
+.node-icon .dot{position:absolute;top:-2px;right:-2px;background:currentColor}
+.targets{display:grid;gap:43px}
+.targets>div{justify-content:center;font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;height:42px;padding:0 10px;overflow-wrap:anywhere}
+.node-list{display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:15px}
+.node-list button{font-size:12px;color:var(--muted);padding:5px 8px;border:1px solid transparent;border-radius:6px}
+.node-list .dot{height:6px;width:6px;box-shadow:none}
+.node-list button:hover,.node-list button[aria-pressed=true]{background:var(--low);color:var(--text);border-color:var(--line)}
+.queue,.topology{display:flex;flex-direction:column;align-items:stretch}
+.queue .inline-link,.topology .inline-link{align-self:flex-start;margin-top:auto;padding-top:17px}
+.queue-list{flex:1;max-height:300px;overflow:auto;display:flex;flex-direction:column}
+.severity{display:flex;gap:18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.severity span{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.severity i{height:7px;width:7px;border-radius:2px}
+.severity b,.stat-line b{color:var(--text)}
+.all-clear{margin:auto;text-align:center;padding:32px 0}
+.all-clear svg{margin:auto;color:var(--accent)}
+.all-clear h3{margin:12px 0 6px}
+.all-clear p,.queue-list small,.activity .mono,.stat-line,.scenario-grid small,.prepare p,.settings-grid p,.prepare small{color:var(--muted);font-size:13px}
+.queue-list button,.activity{padding:15px 0;border-bottom:1px solid var(--line);width:100%;text-align:left;line-height:1.4;font-size:13px}
+.queue-list small{display:block;margin-top:4px;font-size:12px}
+.queue-list button svg{margin-left:auto}
+.queue-list button:hover,.activity:hover{color:var(--accent)}
+.pill.P1,.reset h2 svg,.reset .btn{color:var(--red)}
+.pill.P2{color:var(--amber)}
+.pill.P3{color:var(--blue)}
+.activity{padding:11px 0;gap:16px}
+.activity .mono{white-space:nowrap;font-size:11px}
+.activity:last-child,.queue-list button:last-child{border-bottom:0}
+.stat-line{padding:9px 0;gap:14px;border-bottom:1px solid var(--line)}
+.sim{grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);align-items:start}
+.settings-grid,.scenario-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scenario-grid{gap:12px}
+.scenario-grid button{padding:18px 20px;text-align:left}
+.scenario-grid button>div{color:var(--muted);height:24px}
+.scenario-grid b{display:block;margin-top:12px}
+.scenario-grid small{font-size:12px}
+.scenario-grid button:hover{border-color:var(--muted)}
+.scenario-grid button[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+.scenario-grid button[aria-pressed=true]>div,.settings-grid a{color:var(--accent)}
+.prepare{position:sticky;top:24px;padding:26px}
+.prepare h2{font-size:23px;margin:20px 0 10px}
+.prepare p,.settings-grid p{line-height:1.65;margin:12px 0;overflow-wrap:anywhere}
+.sim-deps{display:flex;gap:7px;flex-wrap:wrap;padding:5px 0 24px;border-bottom:1px solid var(--line)}
+.toggle{margin-top:22px;font-weight:550;gap:11px}
+.prepare .btn{margin:12px 0 16px;width:100%}
+.prepare small{align-items:start;font-size:12px}
+.settings-grid .pad{padding:26px}
+.settings-grid h2{margin-bottom:22px}
+.settings-grid .stat-line span{text-align:right}
+.reset{grid-column:1/-1}
+.reset input{margin:8px 12px}
+@media(max-width:1200px){
+ .diagram{padding:12px}
+ .targets>div{font-size:11px}
+ .dash-grid{grid-template-columns:1.2fr 1fr}
+}
+@media(max-width:900px){
+ .dash-grid,.sim{grid-template-columns:1fr}
+ .sim .prepare{position:static}
+ .tiles,.dash-grid{gap:12px}
+ .metric{padding:15px 15px 45px}
+ .segments{left:15px;right:15px}
+}
+@media(max-width:680px){
+ .tiles{grid-template-columns:1fr 1fr}
+ .metric>div:first-child{font-size:12px}
+ .metric strong{font-size:26px}
+ .panel-title h2,.settings-grid h2{font-size:16px}
+ .metric{padding:13px 10px 42px}
+ .metric strong small{font-size:12px}
+ .segments{left:10px;right:10px}
+ .settings-grid{grid-template-columns:1fr}
+ .pad,.topology,.queue,.settings-grid .pad{padding:16px}
+ .targets>div{padding:0 6px;text-align:center}
+ .targets svg{display:none}
+ .scenario-grid button{padding:12px;text-align:left}
+ .scenario-grid button b{font-size:13px}
+ .scenario-grid button small{overflow-wrap:anywhere;font-size:11px}
+ .reset input{margin-left:0;display:block;width:100%}
+ .diagram{grid-template-columns:minmax(0,1fr) .45fr minmax(0,1fr)}
+}
+
+.three .targets{gap:14px}
+
+.prepare .toggle{flex-wrap:wrap}

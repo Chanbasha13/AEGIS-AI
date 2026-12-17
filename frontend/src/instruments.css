@@ -1,0 +1,56 @@
+/* Shared instrument surfaces. Keep the numerical scale consistent across rooms. */
+:root{--gutter:clamp(18px,2.3vw,42px);--rule:1px solid var(--line)}
+body{font-variant-numeric:tabular-nums}
+html[data-motion=reduce] *,html[data-motion=reduce]{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.shell nav a[aria-current]{box-shadow:inset 2px 0 var(--accent);border-radius:1px}
+.shell .environment,.shell .mode-badge,.shell .pill,.shell .cloud-table>div,.shell .room-check,.shell .ix-tag,.shell .room-expanded,.shell .ix-risk{border-radius:3px}
+.shell .environment{background:none;border-width:1px 0;padding-block:15px}
+.shell .panel h2{font-size:16px;letter-spacing:-.014em}
+.shell .panel h3{letter-spacing:-.01em}
+.shell .bar{height:52px;padding-inline:var(--gutter)}
+.shell .heading{margin-bottom:18px}
+.shell .content{padding:22px var(--gutter) 44px}
+.shell .content h1{font-size:26px;font-weight:550}
+.shell .heading select{font-family:Menlo,monospace;font-size:12px}
+.dash .tiles{border:var(--rule);gap:0;margin-bottom:14px}
+.dash .metric{border:0;border-radius:0;padding:14px 17px 28px}
+.dash .metric+.metric{border-left:var(--rule)}
+.dash .metric strong{font-size:25px}
+.dash .spark{height:25px}
+.dash .segments{bottom:10px;left:17px;right:17px}
+.dash .segments i{border-radius:0;height:4px}
+.dash .dash-grid{gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr) minmax(310px,.65fr)}
+.dash .queue{grid-column:1/-1}
+.dash .queue-list{max-height:220px}
+.dash .queue .all-clear{padding:10px;text-align:left;margin:0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.dash .all-clear svg,.dash .all-clear h3{margin:0}
+.dash .severity{padding-bottom:8px}
+.dash .queue-list button{padding-block:10px}
+.dash .queue .panel-title{margin-bottom:10px}
+.shell .sim{grid-template-columns:minmax(0,1fr) minmax(290px,.46fr);gap:14px}
+.sim .scenario-grid{gap:0;margin-top:12px;border-block:var(--rule)}
+.sim .scenario-grid button{display:grid;grid-template-columns:24px 1fr;align-items:center;column-gap:10px;padding:12px;border-radius:0;border-color:transparent;border-bottom:var(--rule)}
+.sim .scenario-grid button>div{grid-row:span 2}
+.sim .scenario-grid b{margin:0}
+.sim .scenario-grid button[aria-pressed=true]{box-shadow:inset 2px 0 var(--accent)}
+.sim .scenario-grid button:hover{background:var(--low)}
+.settings-grid .cloud-activity .cloud-table{gap:1px}
+.ix .ix-box{border-radius:3px}
+.ix .ix-plan{border-top:2px solid var(--muted)}
+.ix .ix-plan.ix-on{border-top-color:var(--accent)}
+.ix .ix-tag{background:transparent;border:0;padding-inline:0}
+.ix .ix-caption,.ix .ix-table{font-variant-numeric:tabular-nums}
+.ix .ix-box .ix-row{padding-block:12px}
+@media(max-width:1150px){.shell .sim{grid-template-columns:1fr}.sim .prepare{position:static}}
+@media(max-width:900px){.dash .dash-grid{grid-template-columns:1fr}}
+@media(max-width:680px){
+ :root{--gutter:12px}
+ .shell .content h1{font-size:23px}
+ .dash .metric{padding-inline:10px}
+ .dash .metric:nth-child(n+3){border-top:var(--rule)}
+ .sim .scenario-grid{grid-template-columns:1fr}
+ .shell .settings-grid .toggle{flex-wrap:wrap}
+}
+@media(max-width:780px){.session-label{display:none}}
+.session-label{font-size:11px;color:var(--muted)}
+.sim .prepare .toggle:first-of-type{margin-top:8px}
