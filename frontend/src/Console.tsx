@@ -1,5 +1,5 @@
 import Twin from './Twin'
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import {Activity, ArrowRight, Boxes, BrainCircuit, ChevronRight, CircleCheck, Clock, Cloud, Cpu, CreditCard, Database, HardDrive, HeartPulse, MemoryStick, Network, Play, Radio, Rocket, Server, ShieldCheck, TriangleAlert, Wifi} from 'lucide-react'
 import type {PageProps} from './types'
 import { ProviderActivity } from './CloudStatus'
@@ -68,20 +68,28 @@ export function CommandCenter({state,navigate}:PageProps) {
 }
 
 export function Simulator({state,navigate,post,busy,memory,setMemory}:PageProps){
-  const [key,setKey]=useState(location.hash.split('/')[1])
+  const routeKey=location.hash.split('/')[1]
+  const [key,setKey]=useState(routeKey)
+  const [scenarioRevision,setScenarioRevision]=useState(0)
   const [requestsOnly,setRequestsOnly]=useState(false)
   const choice=state.scenarios.find(s=>s.key===key)||state.scenarios[0]
+  useEffect(()=>{setKey(routeKey)},[routeKey])
+  function selectScenario(value:string){
+    // A dependency can be in focus even when this fault is already selected.
+    if(value===choice.key)setScenarioRevision(n=>n+1)
+    else setKey(value)
+  }
   async function launch(){
     const incident=await post('incidents',{scenario:choice.key,memory,workload:choice.key==='database'&&requestsOnly?'requests-only':'mixed'})
     if(incident)navigate('room',incident.id)
   }
   return <div className="sim">
     <div className="sim-catalog" style={{minWidth:0}}>
-      <Twin state={state} navigate={navigate} view="sandbox" scenario={choice.key} onScenario={setKey}/>
+      <Twin state={state} navigate={navigate} view="sandbox" scenario={choice.key} scenarioRevision={scenarioRevision} onScenario={setKey}/>
       <div className="scenario-grid">
       {state.scenarios.map((s,i)=>{
         const Icon=icons[i]||Boxes
-        return <button className="panel" key={s.key} aria-pressed={choice.key===s.key} onClick={()=>setKey(s.key)}>
+        return <button className="panel" key={s.key} aria-pressed={choice.key===s.key} onClick={()=>selectScenario(s.key)}>
           <div><Icon size={21}/></div>
           <b>{s.title}</b><small className="mono">{s.service}</small>
         </button>

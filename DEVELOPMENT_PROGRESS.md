@@ -1,5 +1,13 @@
 # AEGIS AI development log
 
+## Interaction fixes · 19 December 2026
+
+On the original production build in local Chrome, a wheel event scrolled the page by 110 px with no new camera frame. Selecting the highlighted directory row left the camera in Aisle, and pressing W after Step forward produced no movement.
+
+The scene now accepts wheel input on hover, trackpad zoom and two-finger pinch. Dragging and tapping use separate movement thresholds. Directory selections can reopen the same rack, camera buttons return pointer users to the scene, and the mobile layout leaves space for page scrolling. Auto quality caps the drawing buffer at 2.1 million pixels while retaining the original geometry, textures and lighting.
+
+Local validation passed 96 Python tests and 24 Chrome workflows. One live provider test was skipped. A separate local HTTPS rehearsal used a temporary password, Render mode and synthetic SQLite incidents. The [testing guide](docs/TESTING.md) separates local results from the authenticated deployment check.
+
 ## Release 1.0 · 17 December 2026
 
 The release contains a single-operator incident simulator. A production system would need separate authentication, authorization and operational validation.

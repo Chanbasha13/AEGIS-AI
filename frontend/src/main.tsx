@@ -49,6 +49,7 @@ function App() {
   const [error,setError]=useState('')
   const [networkError,setNetworkError]=useState(false)
   const [drawer,setDrawer]=useState(false)
+  const menuButton=useRef<HTMLButtonElement>(null)
   const [memory,setMemory]=useState(()=>preference('memory',true))
   const active=state?.incidents.filter(i=>i.status==='Active')??[]
   const selected=id || (['lab','room'].includes(page) ? (active[0]??state?.incidents.find(i=>!i.verified)??state?.incidents[0])?.id : undefined)
@@ -82,13 +83,22 @@ function App() {
       if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.motion!=='reduce'&&location.hash==='#dashboard') document.startViewTransition(update)
       else update()
     }
-    const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setDrawer(false)}
     addEventListener('hashchange',route)
-    addEventListener('keydown',key)
     refresh()
     const timer=setInterval(()=>{if(!document.hidden)refresh()},5000)
-    return ()=>{removeEventListener('hashchange',route);removeEventListener('keydown',key);clearInterval(timer)}
+    return ()=>{removeEventListener('hashchange',route);clearInterval(timer)}
   },[refresh])
+  function closeDrawer(){
+    setDrawer(false)
+    menuButton.current?.focus({preventScroll:true})
+  }
+  useEffect(()=>{
+    if(!drawer)return
+    document.querySelector<HTMLElement>('#navigation [aria-current="page"]')?.focus()
+    const key=(e:KeyboardEvent)=>{if(e.key==='Escape')closeDrawer()}
+    addEventListener('keydown',key)
+    return ()=>removeEventListener('keydown',key)
+  },[drawer])
   useEffect(()=>{localStorage.setItem('memory',String(memory))},[memory])
   useEffect(()=>{
     let ignore=false
@@ -128,14 +138,14 @@ function App() {
     {notice}
     <a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus()}}>Skip navigation</a>
     {busy&&<div className="working" role="status"><LoaderCircle className="spin" size={16}/>Processing simulation</div>}
-    {drawer&&<button aria-label="Close navigation" className="scrim" onClick={()=>setDrawer(false)}/>}
-    <aside className={drawer?'open':''}>
+    {drawer&&<button aria-label="Close navigation" className="scrim" onClick={closeDrawer}/>}
+    <aside id="navigation" className={drawer?'open':''}>
       <Brand/>
       <div className="environment"><Command size={17}/><div><strong>{state.settings.org}</strong><span>{state.settings.environment}</span></div></div>
       <nav aria-label="Workspace">
         {pages.map(([key,label,Icon],index)=><div key={key}>
           {[0,2,4].includes(index)&&<div className="eyebrow">{index===0?'Operations':index===2?'Intelligence':'Workspace'}</div>}
-          <a aria-label={label} title={label} href={'#'+key} aria-current={key===page?'page':undefined} onClick={()=>setDrawer(false)}>
+          <a aria-label={label} title={label} href={'#'+key} aria-current={key===page?'page':undefined} onClick={drawer?closeDrawer:undefined}>
             <Icon size={17}/><span className="nav-name">{label}</span><span className="nav-short" aria-hidden="true">{['Hall','Incidents','Memory','Lab','Simulator','Reports','Settings'][index]}</span>{key==='room'&&!!active.length&&<b>{active.length}</b>}
           </a>
         </div>)}
@@ -145,7 +155,7 @@ function App() {
     </aside>
     <div className="workspace">
       <header className="bar">
-        <button className="hamburger" aria-label="Open navigation" onClick={()=>setDrawer(true)}><Menu size={20}/></button>
+        <button ref={menuButton} className="hamburger" aria-label="Open navigation" aria-controls="navigation" aria-expanded={drawer} onClick={()=>setDrawer(true)}><Menu size={20}/></button>
         <span>AEGIS AI</span><ChevronRight size={15}/><b>{state.settings.org} / {state.settings.environment}</b>
         <div className="live mono"><span className="session-label">Server session</span><Mode state={state}/></div>
       </header>

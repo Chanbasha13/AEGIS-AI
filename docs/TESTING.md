@@ -1,5 +1,13 @@
 # Validation guide
 
+## Data hall interaction checks · 19 December 2026
+
+The production build passed 24 Chrome workflows. The [gesture tests](../frontend/tests/gestures.spec.ts) exercise the first wheel event before focus, the Chromium trackpad event path, actual canvas pixel changes, rack picking after a drag, keyboard movement and touch input at 390 × 844 and 844 × 390. The [navigation tests](../frontend/tests/navigation.spec.ts) cover same-scenario selection, browser history and the mobile drawer. Touch and trackpad inputs use Chrome emulation. These checks do not establish physical iPhone or Safari behavior.
+
+A separate password-protected HTTPS rehearsal on loopback used the Render configuration, desktop Chrome and an emulated phone. It exercised eight screens, two successive checkout incidents, an unsuccessful attempt, an approved recovery, verification, event playback, SQLite citations and comparison. All four material images loaded and no browser error or provider call was recorded. The Python suite passed 96 tests with one live test skipped.
+
+**Deployed acceptance check.** After deployment, sign in privately and reload the service. Start with the pointer over the aisle before clicking. Zoom in and out, drag the view, tap the C6 rack and confirm payment-service. Switch to Walk, step forward and press W. Launch the dashboard, run a synthetic incident, approve and verify recovery, scrub the timeline and open its memory record. Repeat with touch. Check for failed asset and API requests. A healthy probe or a local test result alone cannot establish that the deployed UI works. Never run the resetting Playwright suite against the shared demo.
+
 ## Render deployment checks
 
 The [Render Blueprint](../render.yaml) passed the official schema check. Its build commands completed in a fresh macOS directory with Python 3.12.14 and Node 24.20.0. A separate check resolved CPython 3.12 Linux x86-64 wheels and installed the Linux npm dependency tree without running its binaries. No Render service was provisioned.

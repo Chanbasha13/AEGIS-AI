@@ -9,6 +9,7 @@ type Props=Pick<PageProps,'state'|'navigate'> & {
   view:'preview'|'console'|'room'|'sandbox'
   incidentId?:string
   scenario?:string
+  scenarioRevision?:number
   onScenario?:(key:string)=>void
 }
 const controls=[
@@ -32,7 +33,7 @@ function MapView({frame,select}:{frame:Frame;select:(id:string)=>void}){
   </div>
 }
 
-function Viewport({frame,select,view}:{frame:Frame;select:(id:string)=>void;view:Props['view']}){
+function Viewport({frame,select,view,inspect}:{frame:Frame;select:(id:string)=>void;view:Props['view'];inspect:number}){
   const start:View=view==='preview'?'aisle':view==='room'?'inspect':'orbit'
   const [mode,setMode]=useState<View>(start)
   const quality=localStorage.getItem('quality')||'auto'
@@ -42,6 +43,7 @@ function Viewport({frame,select,view}:{frame:Frame;select:(id:string)=>void;view
   const canvas=useRef<HTMLCanvasElement>(null)
   const scene=useRef<Renderer|null>(null)
   const callback=useRef(select), latest=useRef(frame)
+  const requested=useRef(inspect)
   callback.current=select;latest.current=frame
   useEffect(()=>{
     if(flat)return
@@ -55,13 +57,22 @@ function Viewport({frame,select,view}:{frame:Frame;select:(id:string)=>void;view
     }).catch(fallback)
     return ()=>{gone=true;scene.current?.dispose();scene.current=null;setReady(false)}
   },[flat,quality,start,view])
-  useEffect(()=>{scene.current?.update(frame)},[frame])
-  function move(op:CameraMove){scene.current?.move(op)}
+  useEffect(()=>{
+    scene.current?.update(frame)
+    // An explicit pick can reframe the current service after walking away.
+    if(inspect!==requested.current)scene.current?.move('focus')
+    requested.current=inspect
+  },[frame,inspect])
+  function move(op:CameraMove,focus=false){
+    scene.current?.move(op)
+    if(focus)canvas.current?.focus({preventScroll:true})
+  }
   return <div className="floor" data-view={flat?'map':ready?'3d':'loading'}>
     <div className="viewport">
       {flat?<MapView frame={frame} select={select}/>:<>
-        <canvas ref={canvas} aria-label="3D infrastructure. Drag to look, WASD to walk, R and F to change height, Enter to inspect, plus or minus to zoom, Home to reset." tabIndex={0}
+        <canvas ref={canvas} aria-label="3D infrastructure. Drag to look, scroll or pinch to zoom, tap a rack to inspect. WASD to walk, R and F to change height, Enter to inspect, plus or minus to zoom, Home to reset." tabIndex={0}
           onKeyDown={e=>{
+            if(e.ctrlKey||e.metaKey||e.altKey)return
             const op=({ArrowLeft:'left',ArrowRight:'right','+':'in','=':'in','-':'out',Home:'reset'} as Record<string,CameraMove>)[e.key]
             if(op){e.preventDefault();move(op)}
           }}/>
@@ -72,17 +83,15 @@ function Viewport({frame,select,view}:{frame:Frame;select:(id:string)=>void;view
     <div className="floor-controls">
       {!flat&&<div className="cameras" aria-label="Camera mode">
         {([['aisle','Aisle'],['walk','Walk'],['orbit','Orbit'],['inspect','Inspect']] as const).map(([key,name])=>
-          <button key={key} aria-pressed={mode===key} disabled={!ready} onClick={()=>{
-            move(key==='inspect'?'focus':key)
-            if(key==='walk')canvas.current?.focus({preventScroll:true})
-          }}>{name}</button>)}
+          <button key={key} aria-pressed={mode===key} disabled={!ready}
+            onClick={e=>move(key==='inspect'?'focus':key,key==='walk'||e.detail>0)}>{name}</button>)}
       </div>}
-      <span>{unsupported?'WebGL unavailable':flat?'Select a bay':mode==='walk'?'WASD · R/F height':mode==='orbit'?'Drag to orbit':'Drag to look'}</span>
+      <span>{unsupported?'WebGL unavailable':flat?'Select a bay':mode==='walk'?'WASD · R/F height':'Drag · Scroll to zoom'}</span>
       {!flat&&mode==='walk'&&<>
-        <button aria-label="Step forward" onClick={()=>move('forward')}>↑</button>
-        <button aria-label="Step back" onClick={()=>move('back')}>↓</button>
+        <button aria-label="Step forward" onClick={e=>move('forward',e.detail>0)}>↑</button>
+        <button aria-label="Step back" onClick={e=>move('back',e.detail>0)}>↓</button>
       </>}
-      {!flat&&controls.map(([op,label,Icon])=><button key={op} aria-label={label} title={label} disabled={!ready} onClick={()=>move(op)}><Icon size={15}/></button>)}
+      {!flat&&controls.map(([op,label,Icon])=><button key={op} aria-label={label} title={label} disabled={!ready} onClick={e=>move(op,e.detail>0)}><Icon size={15}/></button>)}
       {!unsupported&&<button aria-label={flat?'Use 3D scene':'Use 2D map'} onClick={()=>setFlat(!flat)}>{flat?'3D':'2D'}</button>}
     </div>
   </div>
@@ -91,11 +100,13 @@ function Viewport({frame,select,view}:{frame:Frame;select:(id:string)=>void;view
 function Playback({record}:{record:Summary}){
   return <option value={record.id}>{record.id} / {record.service}</option>
 }
-export default function Twin({state,navigate,view,incidentId,scenario,onScenario}:Props){
+export default function Twin({state,navigate,view,incidentId,scenario,scenarioRevision,onScenario}:Props){
   const {services,incidents}=state
   const [history,setHistory]=useState(incidentId||'')
   const record=incidents.find(i=>i.id===history)
   const [selected,choose]=useState(record?.service||services.find(s=>s.key===scenario||s.incident&&!scenario)?.name||services[0].name)
+  const [inspect,refocus]=useState(0)
+  const layout=useRef<HTMLDivElement>(null)
   const [playing,play]=useState(false)
   const [cursor,scrub]=useState<number|null>(null)
   const [trace,setTrace]=useState(false)
@@ -124,7 +135,7 @@ export default function Twin({state,navigate,view,incidentId,scenario,onScenario
   const historical=similar[0]
   const status=signal(frame,selected)
   const label=status==='fault'?'Degraded':status==='risk'?'At risk':record&&selected===record.service?'Restored':predicted?'Outside fault':record?'No observation':service?'Healthy':'Dependency'
-  useEffect(()=>{if(target){choose(target.name);setProjection('failure')}},[target?.key])
+  useEffect(()=>{if(target){choose(target.name);setProjection('failure')}},[target?.key,scenarioRevision])
   useEffect(()=>{
     if(!playing||!record)return
     if(index>=end){play(false);return}
@@ -132,6 +143,7 @@ export default function Twin({state,navigate,view,incidentId,scenario,onScenario
     return ()=>clearTimeout(timer)
   },[playing,index,end,record?.id])
   function select(id:string){
+    if(id===selected)refocus(n=>n+1)
     choose(id)
     const item=services.find(s=>s.name===id)
     if(item&&onScenario){onScenario(item.key);setProjection('failure')}
@@ -155,19 +167,22 @@ export default function Twin({state,navigate,view,incidentId,scenario,onScenario
         {incidents.map(i=><Playback key={i.id} record={i}/>)}
       </select>:<span className="eyebrow">{sandbox?'Preview only':record?'Event replay':services.length+' services'}</span>}
     </div>}
-    <div className="floor-layout">
-      <Viewport frame={frame} select={select} view={view}/>
+    <div className="floor-layout" ref={layout}>
+      <Viewport frame={frame} select={select} view={view} inspect={inspect}/>
       <div className="inspection">
         {preview&&<div className="register">
           <div className="register-title"><span>Service directory</span><span>{active.length} active {active.length===1?'fault':'faults'}</span></div>
           {services.map(s=>{
             const site=sites.find(n=>n.id===s.name)!
-            return <button key={s.key} aria-pressed={s.name===selected} onClick={()=>select(s.name)}>
+            return <button key={s.key} aria-pressed={s.name===selected} onClick={e=>{
+              select(s.name)
+              if(e.detail>0&&matchMedia('(max-width:900px)').matches)layout.current?.scrollIntoView({block:'start'})
+            }}>
               <span>{site.code}</span><b>{s.name}</b>
               <i className={'health-pin '+signal(frame,s.name)} aria-label={s.incident?'Degraded':risk.includes(s.name)?'At risk':'Healthy'}/>
             </button>
           })}
-          <p className="directory-note">Select a rack to inspect its service. In Walk mode, drag to look around, use WASD to move and R or F to change height.</p>
+          <p className="directory-note">Tap a rack to inspect it. Drag to look around and scroll or pinch to zoom. In Walk mode, use WASD to move and R or F to change height.</p>
         </div>}
         <div className="bay"><span className="mono">{focus.code} / {focus.type}</span><strong className={status}>{label}</strong></div>
         <select aria-label="Inspect equipment" value={selected} onChange={e=>select(e.target.value)}>

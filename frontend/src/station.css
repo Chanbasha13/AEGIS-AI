@@ -118,7 +118,7 @@
  .entry-header{gap:10px;justify-content:space-between;height:58px}
  .entry-header .entry-section,.entry-header nav,.entry-title .entry-scope{display:none}
  .home .twin-preview .floor-layout{grid-template-columns:1fr;min-height:0}
- .home .twin-preview .viewport{min-height:clamp(266px,56vw,475px)}
+ .home .twin-preview .viewport{min-height:min(clamp(266px,56vw,475px),65svh)}
  .home .twin-preview .floor-controls{padding:5px 12px}
  .home .twin-preview .inspection{padding:16px;border-left:0}
  .register{order:5;margin:16px -16px 0;border-block:var(--rule)}
@@ -126,6 +126,10 @@
  .entry-guide{display:block;padding-block:30px}
  .entry-guide #cases{margin-top:28px}
  .home footer{display:grid}
+}
+/* Keep a scrollable strip and the toolbar outside the captured touch area. */
+@media(max-width:900px) and (orientation:landscape){
+ .shell .twin .viewport{min-height:min(55vw,60svh)}
 }
 @media(max-width:490px){
  .entry-header .brand{font-size:15px;gap:6px}

@@ -9,7 +9,7 @@
 .floor{background:var(--board);color:#b4c3ce;display:flex;flex-direction:column;position:relative;min-width:0}
 .viewport{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(285px,37cqw,492px);flex:1;background-image:linear-gradient(#94cae009 1px,transparent 1px),linear-gradient(90deg,#94cae009 1px,transparent 1px);background-size:24px 24px}
 .viewport canvas,.floor-map,.floor-map svg{display:block;position:absolute;inset:0;width:100%;height:100%}
-.viewport canvas{touch-action:pan-y;cursor:grab;outline-offset:-3px}
+.viewport canvas{touch-action:none;user-select:none;cursor:grab;outline-offset:-3px}
 .viewport canvas:active{cursor:grabbing}
 .floor-controls{border-top:1px solid #253238;gap:2px;padding:4px 9px;flex-wrap:wrap}
 .floor-controls span{font:11px Menlo,monospace;margin-right:auto}

@@ -18,7 +18,7 @@ The clip follows checkout from rack C5 through a failed change, an approved reco
 
 ## Explore the simulation
 
-Enter [Data hall 01](http://127.0.0.1:8000/). Select a physical cabinet or a service in the directory. **Inspect** reveals the chassis and patch panels. **Walk** supports dragging to look, WASD to move, and R or F to change height. **Orbit** shows the topology from above.
+Enter [Data hall 01](http://127.0.0.1:8000/). Scroll over the scene or pinch to zoom. Drag to look around. Click or tap a rack, or choose a service in the directory, to inspect its chassis and patch panels. **Walk** supports WASD to move, R and F to change height, and on-screen step buttons. **Orbit** shows the topology from above. On touchscreens, swipe outside the scene to scroll the page.
 
 Open [Command center](http://127.0.0.1:8000/#dashboard). Select a rack or use **Inspect equipment** and the keyboard camera controls. Choose **Orders DB unavailable** to trace which services might be affected. This preview changes no records. To introduce a real simulator fault, use **Simulate incident** and confirm the service in **Fault to trigger**.
 
